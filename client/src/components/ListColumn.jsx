@@ -40,7 +40,7 @@ export function ListColumn({
         <div
             ref={setNodeRef}
             style={style}
-            className={`glass-panel min-w-[225px] w-[225px] max-w-[225px] max-h-[calc(90vh-120px)] mb-6 flex-shrink-0 flex flex-col relative overflow-x-hidden focus-within:z-50 ${isDragging ? 'opacity-40 grayscale-[0.5]' : 'opacity-100'}`}
+            className={`glass-panel w-[280px] max-h-full mb-6 flex-shrink-0 flex flex-col relative overflow-x-hidden focus-within:z-50 snap-center ${isDragging ? 'opacity-40 grayscale-[0.5]' : 'opacity-100'}`}
         >
             <div
                 {...attributes}

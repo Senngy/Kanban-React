@@ -93,20 +93,31 @@ export default function Board() {
   };
 
   return (
-    <div className="flex flex-col h-full">
-
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden px-4">
       {error && <p className="text-red-500 mb-2">{error}</p>}
 
-      <div className="flex gap-2 mb-4">
-        <input
-          type="text"
-          value={newListName}
-          onChange={(e) => setNewListName(e.target.value)}
-          placeholder="Ajouter une liste..."
-          className="glass-input input-bordered text-black placeholder-gray-700"
-        />
-        <button onClick={handleCreateList} className="glass-button px-4 rounded-lg">
-          Ajouter
+      {/* FORM AT THE TOP AS REQUESTED */}
+      <div className="mb-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center pt-2">
+        <div className="relative flex-1 sm:max-w-xs group">
+          <input
+            type="text"
+            value={newListName}
+            onChange={(e) => setNewListName(e.target.value)}
+            placeholder="Nom de la nouvelle liste..."
+            className="glass-input w-full py-2.5 px-4 pr-10 text-sm focus:ring-2 focus:ring-indigo-500/50"
+            onKeyDown={(e) => e.key === 'Enter' && handleCreateList()}
+          />
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+        </div>
+        <button
+          onClick={handleCreateList}
+          className="glass-button py-2.5 px-6 rounded-xl text-sm font-bold shadow-lg shadow-indigo-500/10 active:scale-95 transition-transform"
+        >
+          Créer la liste
         </button>
       </div>
 
@@ -117,7 +128,7 @@ export default function Board() {
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
-        <div className="flex flex-row gap-4 overflow-x-auto rounded-lg items-start h-full pb-10">
+        <div className="flex-1 flex flex-row gap-4 overflow-x-auto items-start pb-6 snap-x snap-mandatory custom-scrollbar">
           <SortableContext items={useMemo(() => lists.map(l => l.id), [lists])} strategy={horizontalListSortingStrategy}>
             {lists.map((list) => (
               <ListColumn

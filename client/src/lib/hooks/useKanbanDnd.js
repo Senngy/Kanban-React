@@ -4,6 +4,7 @@ import {
     useSensors,
     PointerSensor,
     KeyboardSensor,
+    TouchSensor,
     closestCenter,
     defaultDropAnimationSideEffects
 } from "@dnd-kit/core";
@@ -20,6 +21,12 @@ export function useKanbanDnd({ lists, setLists, updateList, updateCardApi, setEr
         useSensor(PointerSensor, {
             activationConstraint: {
                 distance: 5,
+            },
+        }),
+        useSensor(TouchSensor, {
+            activationConstraint: {
+                delay: 250,
+                tolerance: 5,
             },
         }),
         useSensor(KeyboardSensor, {
