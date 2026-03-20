@@ -1,8 +1,12 @@
 import { authRepository } from '../auth/auth.repository.js';
+import { boardInvitationRepository } from '../boards/boardInvitation.repository.js';
 import { AppError } from '../../utils/errors.js';
 import { StatusCodes } from 'http-status-codes';
 
 export const userService = {
+    async getInvitations(userId) {
+        return await boardInvitationRepository.findPendingByUser(userId);
+    },
     async getProfile(userId) {
         const user = await authRepository.findUserById(userId);
         if (!user) {

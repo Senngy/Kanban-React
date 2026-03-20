@@ -37,6 +37,16 @@ export const acceptInvite = async (req, res) => {
     res.status(StatusCodes.OK).json(member);
 };
 
+export const acceptInviteById = async (req, res) => {
+    const member = await boardService.acceptInvitationById(req.params.id, req.userId);
+    res.status(StatusCodes.OK).json({ message: "Invitation acceptée", member });
+};
+
+export const refuseInviteById = async (req, res) => {
+    await boardService.refuseInvitationById(req.params.id, req.userId);
+    res.status(StatusCodes.OK).json({ message: "Invitation refusée" });
+};
+
 export const removeMember = async (req, res) => {
     const result = await boardService.removeMember(req.params.boardId, parseInt(req.params.userId), req.userId);
     res.status(StatusCodes.OK).json(result);

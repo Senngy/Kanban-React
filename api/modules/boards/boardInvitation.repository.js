@@ -5,6 +5,25 @@ export const boardInvitationRepository = {
         return await BoardInvitation.create(data);
     },
 
+    async findById(id) {
+        return await BoardInvitation.findByPk(id);
+    },
+
+    async findPendingByUser(userId) {
+        const { Op } = import("sequelize");
+        return await BoardInvitation.findAll({
+            where: {
+                user_id: userId,
+                status: 'pending' // Optionnel: ou 'seen' 
+            },
+            include: ['board', 'inviter']
+        });
+    },
+
+    async update(id, data) {
+        return await BoardInvitation.update(data, { where: { id } });
+    },
+
     async findByToken(token) {
         return await BoardInvitation.findOne({ where: { token } });
     },

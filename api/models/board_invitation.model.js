@@ -24,13 +24,29 @@ BoardInvitation.init({
             isEmail: true
         }
     },
+    user_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: {
+            model: "user",
+            key: "id"
+        }
+    },
+    invited_by: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: {
+            model: "user",
+            key: "id"
+        }
+    },
     role: {
         type: DataTypes.ENUM('owner', 'editor', 'viewer'),
         allowNull: false,
         defaultValue: 'viewer'
     },
     status: {
-        type: DataTypes.ENUM('pending', 'accepted', 'expired', 'cancelled'),
+        type: DataTypes.ENUM('pending', 'accepted', 'expired', 'cancelled', 'refused', 'seen'),
         allowNull: false,
         defaultValue: 'pending'
     },

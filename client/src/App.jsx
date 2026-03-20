@@ -40,6 +40,7 @@ function App() {
 
 import { BoardsProvider } from "./lib/context/BoardsContext";
 import { BoardProvider } from "./lib/context/BoardContext";
+import { InvitationProvider } from "./lib/context/InvitationContext";
 
 // Separate component to use useAuth hook inside AuthProvider
 function AppRoutes() {
@@ -53,9 +54,11 @@ function AppRoutes() {
       <Route path="/" element={
         <ProtectedRoute>
           <BoardsProvider>
-            <BoardProvider>
-              <Layout />
-            </BoardProvider>
+            <InvitationProvider>
+              <BoardProvider>
+                <Layout />
+              </BoardProvider>
+            </InvitationProvider>
           </BoardsProvider>
         </ProtectedRoute>
       }>

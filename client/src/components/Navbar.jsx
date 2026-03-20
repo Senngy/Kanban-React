@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../lib/hooks/useAuth";
 import ModalTagManager from "./modals/ModalTagManager";
 import { FaTags } from "react-icons/fa";
+import NotificationBell from "./common/NotificationBell";
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -28,6 +29,9 @@ function Navbar() {
           </div>
         ) : (
           <div className="flex items-center gap-3 md:gap-6">
+            
+            <NotificationBell />
+
             <button
               onClick={() => setIsTagsOpen(true)}
               className="flex items-center gap-2 text-slate-300 hover:text-white transition-colors text-sm font-semibold"

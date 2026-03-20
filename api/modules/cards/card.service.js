@@ -3,6 +3,7 @@ import { listRepository } from "../lists/list.repository.js";
 import { boardActivityRepository } from "../boards/boardActivity.repository.js";
 import { AppError } from "../../utils/errors.js";
 import { logger } from "../../utils/logger.js";
+import { EventBus } from "../../utils/eventBus.js";
 
 const ALLOWED_INCLUDES = ["tags", "list"];
 
@@ -56,6 +57,7 @@ export const cardService = {
         });
 
         logger.info({ cardId: card.id, boardId, listId: data.list_id }, "Card created");
+        EventBus.emit("board.updated", { boardId, changes: { type: 'card_created', data: card } });
         return card;
     },
 
@@ -109,6 +111,7 @@ export const cardService = {
 
         const updatedCard = await cardRepository.findById(id, "tags");
         logger.info({ cardId: id, actorId, data: updateData }, "Card updated");
+        EventBus.emit("board.updated", { boardId, changes: { type: 'card_updated', data: updatedCard } });
         return updatedCard;
     },
 
@@ -133,6 +136,7 @@ export const cardService = {
         });
 
         logger.info({ cardId: id, boardId }, "Card deleted");
+        EventBus.emit("board.updated", { boardId, changes: { type: 'card_deleted', data: { id, list_id: card.list_id } } });
         return deletedCount > 0;
     }
 };

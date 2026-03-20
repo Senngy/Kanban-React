@@ -39,6 +39,28 @@ BoardInvitation.belongsTo(Board, {
   foreignKey: "board_id"
 });
 
+// User <--> BoardInvitation (One-to-Many - Invité)
+User.hasMany(BoardInvitation, {
+  as: "receivedInvitations",
+  foreignKey: "user_id"
+});
+
+BoardInvitation.belongsTo(User, {
+  as: "targetUser",
+  foreignKey: "user_id"
+});
+
+// User <--> BoardInvitation (One-to-Many - Inviteur)
+User.hasMany(BoardInvitation, {
+  as: "sentInvitations",
+  foreignKey: "invited_by"
+});
+
+BoardInvitation.belongsTo(User, {
+  as: "inviter",
+  foreignKey: "invited_by"
+});
+
 // Board <--> BoardActivity (One-to-Many)
 Board.hasMany(BoardActivity, {
   as: "activities",

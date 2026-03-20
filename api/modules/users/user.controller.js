@@ -7,6 +7,11 @@ export const getProfile = async (req, res) => {
     res.status(StatusCodes.OK).json(profile);
 };
 
+export const getInvitations = async (req, res) => {
+    const invitations = await userService.getInvitations(req.userId);
+    res.status(StatusCodes.OK).json(invitations);
+};
+
 export const updateProfile = async (req, res) => {
     const updatedProfile = await userService.updateProfile(req.userId, req.body);
     res.status(StatusCodes.OK).json({

@@ -3,6 +3,7 @@ import { cardRepository } from "../cards/card.repository.js";
 import { boardActivityRepository } from "../boards/boardActivity.repository.js";
 import { AppError } from "../../utils/errors.js";
 import { logger } from "../../utils/logger.js";
+import { EventBus } from "../../utils/eventBus.js";
 
 const ALLOWED_INCLUDES = ["cards", "tags"];
 
@@ -53,6 +54,7 @@ export const listService = {
         });
 
         logger.info({ listId: list.id, boardId }, "List created");
+        EventBus.emit("board.updated", { boardId, changes: { type: 'list_created', data: list } });
         return list;
     },
 
@@ -70,7 +72,9 @@ export const listService = {
         });
 
         logger.info({ listId: id, boardId, data }, "List updated");
-        return await listRepository.findByIdAndBoard(id, boardId);
+        const updatedList = await listRepository.findByIdAndBoard(id, boardId);
+        EventBus.emit("board.updated", { boardId, changes: { type: 'list_updated', data: updatedList } });
+        return updatedList;
     },
 
     async removeList(id, boardId, actorId) {
@@ -87,6 +91,7 @@ export const listService = {
         });
 
         logger.info({ listId: id, boardId }, "List deleted");
+        EventBus.emit("board.updated", { boardId, changes: { type: 'list_deleted', data: { id } } });
     },
 
     async copyList(id, boardId, actorId) {
@@ -127,6 +132,7 @@ export const listService = {
 
         const fullNewList = await listRepository.findByIdWithDetails(newList.id, boardId);
         logger.info({ originalId: id, copyId: newList.id, actorId }, "List copied");
+        EventBus.emit("board.updated", { boardId, changes: { type: 'list_copied', data: fullNewList } });
         return fullNewList;
     }
 };

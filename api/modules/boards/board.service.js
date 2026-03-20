@@ -6,6 +6,7 @@ import { boardActivityRepository } from './boardActivity.repository.js';
 import { authRepository } from '../auth/auth.repository.js';
 import { AppError } from '../../utils/errors.js';
 import { StatusCodes } from 'http-status-codes';
+import { EventBus } from '../../utils/eventBus.js';
 
 
 export const boardService = {
@@ -69,6 +70,9 @@ export const boardService = {
             });
         }
 
+        // Notification WebSocket via EventBus
+        EventBus.emit("board.updated", { boardId, changes: updateData });
+
         return await boardRepository.findById(boardId); // Retourner le board mis à jour
     },
 
@@ -101,8 +105,39 @@ export const boardService = {
             email,
             role,
             token,
-            expires_at: expiresAt
+            expires_at: expiresAt,
+            user_id: user ? user.id : null,
+            invited_by: actorId
         });
+
+        // Event websocket au User ciblé (s'il existe déjà dans l'app)
+        if (user) {
+            const board = await boardRepository.findById(boardId);
+            const inviter = await authRepository.findUserById(actorId);
+
+            EventBus.emit("invitation.created", {
+                targetUserId: user.id,
+                payload: {
+                    id: invitation.id,
+                    boardId: board.id,
+                    boardName: board.name,
+                    invitedBy: {
+                        id: inviter.id,
+                        username: inviter.username,
+                        avatar_url: inviter.avatar_url
+                    },
+                    status: invitation.status,
+                    createdAt: invitation.created_at
+                }
+            });
+        }
+
+        // Mock d'envoi d'email pour la phase de dev
+        console.log(`\n=========================================`);
+        console.log(`📧 EMAIL SIMULÉ: Invitation à rejoindre le tableau !`);
+        console.log(`À: ${email}`);
+        console.log(`Lien d'invitation: http://localhost:5173/invite?token=${token}`);
+        console.log(`=========================================\n`);
 
         await boardActivityRepository.log({
             board_id: boardId,
@@ -151,6 +186,44 @@ export const boardService = {
         });
 
         return member;
+    },
+
+    async acceptInvitationById(id, userId) {
+        const invite = await boardInvitationRepository.findById(id);
+        if (!invite) throw new AppError("Invitation introuvable", StatusCodes.NOT_FOUND);
+        if (invite.status !== 'pending') throw new AppError(`Cette invitation a déjà été ${invite.status}`, StatusCodes.BAD_REQUEST);
+        if (invite.user_id !== userId) throw new AppError("Cette invitation ne vous est pas destinée", StatusCodes.FORBIDDEN);
+
+        const member = await boardMemberRepository.addMember({
+            board_id: invite.board_id,
+            user_id: userId,
+            role: invite.role,
+            position: 999
+        });
+
+        await boardInvitationRepository.update(id, { status: 'accepted' });
+
+        await boardActivityRepository.log({
+            board_id: invite.board_id,
+            user_id: userId,
+            type: 'member_joined',
+            payload: { role: invite.role }
+        });
+
+        EventBus.emit("invitation.accepted", { targetUserId: userId, boardId: invite.board_id });
+        return member;
+    },
+
+    async refuseInvitationById(id, userId) {
+        const invite = await boardInvitationRepository.findById(id);
+        if (!invite) throw new AppError("Invitation introuvable", StatusCodes.NOT_FOUND);
+        if (invite.status !== 'pending') throw new AppError(`Cette invitation a déjà été ${invite.status}`, StatusCodes.BAD_REQUEST);
+        if (invite.user_id !== userId) throw new AppError("Cette invitation ne vous est pas destinée", StatusCodes.FORBIDDEN);
+
+        await boardInvitationRepository.update(id, { status: 'refused' });
+
+        EventBus.emit("invitation.refused", { targetUserId: userId, boardId: invite.board_id });
+        return true;
     },
 
     async removeMember(boardId, targetUserId, actorId) {

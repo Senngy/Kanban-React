@@ -13,10 +13,12 @@ import cardRoutes from "./modules/cards/card.routes.js";
 import tagRoutes from "./modules/tags/tag.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import boardRoutes from "./modules/boards/board.routes.js";
+import invitationRoutes from "./modules/boards/invitation.routes.js";
 import userRoutes from "./modules/users/user.routes.js";
 import demoRoutes from "./routes/demo.routes.js";
 import healthRoutes from "./routes/health.routes.js";
 import { setupSwagger } from "./utils/swagger.js";
+import { initSocket } from "./realtime/socket.js";
 
 const PORT = process.env.PORT || 3000;
 
@@ -100,11 +102,17 @@ setupSwagger(app);
 app.use("/auth", authLimiter, authRoutes);
 app.use("/demo", demoRoutes);
 
-// Middleware d'authentification global pour la suite
-app.use(authenticate);
+// Middleware d'authentification global pour la suite (sauf Socket.io qui a sa mécanique et routes publiques gérées avant)
+app.use((req, res, next) => {
+  if (req.path.startsWith('/socket.io')) {
+    return next();
+  }
+  return authenticate(req, res, next);
+});
 
 // On applique le limiteur global (500/15min) sélectivement sur les routes métier
 app.use("/boards", boardRoutes);
+app.use("/invitations", limiter, invitationRoutes);
 app.use("/users", userRoutes);
 app.use("/lists", limiter, listRoutes);
 app.use("/cards", limiter, cardRoutes);
@@ -121,7 +129,10 @@ app.use((req, res, next) => {
 app.use(errorHandler);
 
 
-app.listen(PORT, () => {
+const httpServer = app.listen(PORT, () => {
   const baseUrl = process.env.BASE_URL || `http://localhost:${PORT}`;
   logger.info(`[RUNNING] Server running at ${baseUrl}`);
 });
+
+// Initialise les WebSockets par dessus le serveur HTTP Express
+initSocket(httpServer);

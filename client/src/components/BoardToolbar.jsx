@@ -36,7 +36,7 @@ function useClickOutside(ref, handler) {
 
 /* ─── avatar badge ────────────────────────────────────── */
 function MemberAvatar({ member, isOwner, onManage }) {
-    const initials = member.User?.username?.substring(0, 2).toUpperCase() ?? "??";
+    const initials = (member.user?.username || member.User?.username || "??").substring(0, 2).toUpperCase();
     const roleMeta = ROLE_META[member.role] || ROLE_META.viewer;
     const RoleIcon = roleMeta.icon;
 
@@ -44,11 +44,11 @@ function MemberAvatar({ member, isOwner, onManage }) {
         <div
             className="relative group cursor-pointer"
             onClick={() => isOwner && onManage(member)}
-            title={`${member.User?.username} — ${roleMeta.label}`}
+            title={`${member.user?.username || member.User?.username} — ${roleMeta.label}`}
         >
             <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 border-2 border-slate-900 flex items-center justify-center text-[11px] font-bold text-white hover:z-10 transition-transform hover:scale-110">
-                {member.User?.avatar_url ? (
-                    <img src={member.User.avatar_url} alt={member.User.username} className="w-full h-full rounded-full object-cover" />
+                {(member.user?.avatar_url || member.User?.avatar_url) ? (
+                    <img src={member.user?.avatar_url || member.User?.avatar_url} alt={member.user?.username || member.User?.username} className="w-full h-full rounded-full object-cover" />
                 ) : (
                     initials
                 )}
@@ -95,10 +95,10 @@ function MemberPopover({ member, boardId, onClose, onRefresh, currentUserId }) {
             {/* header */}
             <div className="p-3 border-b border-white/5 flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-xs font-bold text-white">
-                    {member.User?.username?.substring(0, 2).toUpperCase()}
+                    {(member.user?.username || member.User?.username || "??").substring(0, 2).toUpperCase()}
                 </div>
                 <div>
-                    <p className="text-sm font-semibold text-white">{member.User?.username}</p>
+                    <p className="text-sm font-semibold text-white">{member.user?.username || member.User?.username}</p>
                     <p className="text-[10px] text-slate-400 uppercase tracking-wider">{member.role}</p>
                 </div>
             </div>

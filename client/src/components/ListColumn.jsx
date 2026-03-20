@@ -42,7 +42,7 @@ export function ListColumn({
         <div
             ref={setNodeRef}
             style={style}
-            className={`glass-panel w-[280px] max-h-full mb-6 flex-shrink-0 flex flex-col relative overflow-x-hidden focus-within:z-50 snap-center ${isDragging ? 'opacity-40 grayscale-[0.5]' : 'opacity-100'}`}
+            className={`glass-panel w-[280px] min-h-[170px] max-h-full mb-6 flex-shrink-0 flex flex-col relative overflow-x-hidden focus-within:z-50 snap-center ${isDragging ? 'opacity-40 grayscale-[0.5]' : 'opacity-100'}`}
         >
             <div
                 {...attributes}
@@ -91,7 +91,7 @@ export function ListColumn({
                 </div>
             </div>
 
-            <div className="flex flex-col gap-1 max-h-full overflow-y-auto overflow-x-hidden px-2 custom-scrollbar">
+            <div className="flex flex-col gap-1 max-h-full overflow-y-auto overflow-x-hidden py-2 px-2 custom-scrollbar">
                 <SortableContext items={useMemo(() => list.cards?.map(c => c.id) || [], [list.cards])} strategy={verticalListSortingStrategy}>
                     <div className="flex flex-col gap-1 min-h-[10px]">
                         {list.cards?.map((card) => (
