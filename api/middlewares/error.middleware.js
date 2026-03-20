@@ -2,6 +2,12 @@ import { StatusCodes } from 'http-status-codes';
 import { logger } from '../utils/logger.js';
 
 /**
+ * Wraps an async route handler to forward thrown errors to Express error middleware.
+ */
+export const asyncHandler = (fn) => (req, res, next) =>
+    Promise.resolve(fn(req, res, next)).catch(next);
+
+/**
  * Middleware global pour capturer et formater toutes les erreurs de l'application.
  */
 export function errorHandler(err, _req, res, next) {

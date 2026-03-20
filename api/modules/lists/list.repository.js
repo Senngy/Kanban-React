@@ -6,15 +6,15 @@ export const listRepository = {
         return await List.findByPk(id);
     },
 
-    async findByIdAndUser(id, userId) {
+    async findByIdAndBoard(id, boardId) {
         return await List.findOne({
-            where: { id, user_id: userId }
+            where: { id, board_id: boardId }
         });
     },
 
-    async findByIdWithDetails(id, userId) {
+    async findByIdWithDetails(id, boardId) {
         return await List.findOne({
-            where: { id, user_id: userId },
+            where: { id, board_id: boardId },
             include: [
                 {
                     model: Card,
@@ -26,9 +26,9 @@ export const listRepository = {
         });
     },
 
-    async findAllByUser(userId, includeOptions = [], order = [['position', 'ASC']]) {
+    async findAllByBoard(boardId, includeOptions = [], order = [['position', 'ASC']]) {
         return await List.findAll({
-            where: { user_id: userId },
+            where: { board_id: boardId },
             include: includeOptions,
             order: order
         });
@@ -50,11 +50,11 @@ export const listRepository = {
         });
     },
 
-    async incrementPosition(userId, threshold) {
+    async incrementPosition(boardId, threshold) {
         return await List.increment('position', {
             by: 1,
             where: {
-                user_id: userId,
+                board_id: boardId,
                 position: { [Op.gt]: threshold }
             }
         });

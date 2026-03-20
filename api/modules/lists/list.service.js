@@ -1,5 +1,6 @@
 import { listRepository } from "./list.repository.js";
 import { cardRepository } from "../cards/card.repository.js";
+import { boardActivityRepository } from "../boards/boardActivity.repository.js";
 import { AppError } from "../../utils/errors.js";
 import { logger } from "../../utils/logger.js";
 
@@ -12,7 +13,7 @@ function parseIncludes(queryString) {
 }
 
 export const listService = {
-    async getLists(params, userId) {
+    async getLists(params, boardId) {
         const includes = parseIncludes(params.include);
         const includeOptions = [];
         const order = [['position', 'ASC']];
@@ -32,53 +33,74 @@ export const listService = {
             order.push([{ model: (await import("../../models/card.model.js")).Card, as: 'cards' }, 'position', 'ASC']);
         }
 
-        return await listRepository.findAllByUser(userId, includeOptions, order);
+        return await listRepository.findAllByBoard(boardId, includeOptions, order);
     },
 
-    async getListDetails(id, userId) {
-        const list = await listRepository.findByIdAndUser(id, userId);
+    async getListDetails(id, boardId) {
+        const list = await listRepository.findByIdAndBoard(id, boardId);
         if (!list) throw new AppError("List not found", 404);
         return list;
     },
 
-    async createList(data, userId) {
-        const list = await listRepository.create({ ...data, user_id: userId });
-        logger.info({ listId: list.id, userId }, "List created");
+    async createList(data, boardId, actorId) {
+        const list = await listRepository.create({ ...data, board_id: boardId });
+
+        await boardActivityRepository.log({
+            board_id: boardId,
+            user_id: actorId,
+            type: 'list_created',
+            payload: { listId: list.id, title: list.title }
+        });
+
+        logger.info({ listId: list.id, boardId }, "List created");
         return list;
     },
 
-    async updateList(id, data, userId) {
-        const list = await listRepository.findByIdAndUser(id, userId);
+    async updateList(id, data, boardId, actorId) {
+        const list = await listRepository.findByIdAndBoard(id, boardId);
         if (!list) throw new AppError("List not found", 404);
 
         await listRepository.update(id, data);
-        logger.info({ listId: id, userId, data }, "List updated");
-        return await listRepository.findByIdAndUser(id, userId);
+
+        await boardActivityRepository.log({
+            board_id: boardId,
+            user_id: actorId,
+            type: 'list_updated',
+            payload: { listId: id, details: data }
+        });
+
+        logger.info({ listId: id, boardId, data }, "List updated");
+        return await listRepository.findByIdAndBoard(id, boardId);
     },
 
-    async removeList(id, userId) {
-        const list = await listRepository.findByIdAndUser(id, userId);
+    async removeList(id, boardId, actorId) {
+        const list = await listRepository.findByIdAndBoard(id, boardId);
         if (!list) throw new AppError("List not found", 404);
 
         await listRepository.delete(id);
-        logger.info({ listId: id, userId }, "List deleted");
+
+        await boardActivityRepository.log({
+            board_id: boardId,
+            user_id: actorId,
+            type: 'list_deleted',
+            payload: { listId: id, title: list.title }
+        });
+
+        logger.info({ listId: id, boardId }, "List deleted");
     },
 
-    async copyList(id, userId) {
-        const list = await listRepository.findByIdWithDetails(id, userId);
+    async copyList(id, boardId, actorId) {
+        const list = await listRepository.findByIdWithDetails(id, boardId);
         if (!list) throw new AppError("List not found", 404);
 
-        // 1. Décaler les positions suivantes
-        await listRepository.incrementPosition(userId, list.position);
+        await listRepository.incrementPosition(boardId, list.position);
 
-        // 2. Créer la nouvelle liste
         const newList = await listRepository.create({
             title: `${list.title} (Copie)`,
             position: list.position + 1,
-            user_id: userId
+            board_id: boardId
         });
 
-        // 3. Dupliquer les cartes
         if (list.cards && list.cards.length > 0) {
             for (const card of list.cards) {
                 const newCard = await cardRepository.create({
@@ -96,8 +118,15 @@ export const listService = {
             }
         }
 
-        const fullNewList = await listRepository.findByIdWithDetails(newList.id, userId);
-        logger.info({ originalId: id, copyId: newList.id, userId }, "List copied");
+        await boardActivityRepository.log({
+            board_id: boardId,
+            user_id: actorId,
+            type: 'list_copied',
+            payload: { originalId: id, copyId: newList.id, title: newList.title }
+        });
+
+        const fullNewList = await listRepository.findByIdWithDetails(newList.id, boardId);
+        logger.info({ originalId: id, copyId: newList.id, actorId }, "List copied");
         return fullNewList;
     }
 };

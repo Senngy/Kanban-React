@@ -1,7 +1,7 @@
 import { Model, DataTypes } from "sequelize";
 import { sequelize } from "./sequelize.client.js";
 
-export class User extends Model {}
+export class User extends Model { }
 
 User.init({
   username: {
@@ -25,6 +25,15 @@ User.init({
   last_name: {
     type: DataTypes.STRING,
     allowNull: false
+  },
+  avatar_url: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+  preferences: {
+    type: DataTypes.JSONB,
+    allowNull: true,
+    defaultValue: { theme: 'system', notifications: true }
   }
 }, {
   sequelize,

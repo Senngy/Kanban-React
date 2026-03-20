@@ -38,6 +38,9 @@ function App() {
   );
 }
 
+import { BoardsProvider } from "./lib/context/BoardsContext";
+import { BoardProvider } from "./lib/context/BoardContext";
+
 // Separate component to use useAuth hook inside AuthProvider
 function AppRoutes() {
   const { user } = useAuth();
@@ -49,13 +52,29 @@ function AppRoutes() {
 
       <Route path="/" element={
         <ProtectedRoute>
-          <Layout />
+          <BoardsProvider>
+            <BoardProvider>
+              <Layout />
+            </BoardProvider>
+          </BoardsProvider>
         </ProtectedRoute>
       }>
-        <Route index element={<Board />} />
+        <Route index element={<BoardRedirect />} />
+        <Route path="boards/:boardId" element={<Board />} />
       </Route>
     </Routes>
   );
+}
+
+// Composant pour rediriger vers le premier board si aucun n'est spécifié
+import { useBoards } from "./lib/context/BoardsContext";
+function BoardRedirect() {
+  const { boards, loading } = useBoards();
+
+  if (loading) return <div className="flex justify-center items-center h-full"><span className="loading loading-spinner"></span></div>;
+  if (!boards || boards.length === 0) return <div className="flex justify-center items-center h-full text-slate-500">Aucun tableau trouvé.</div>;
+
+  return <Navigate to={`/boards/${boards[0].id}`} replace />;
 }
 
 export default App;

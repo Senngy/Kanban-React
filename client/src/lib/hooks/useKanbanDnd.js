@@ -13,7 +13,8 @@ import {
     sortableKeyboardCoordinates
 } from "@dnd-kit/sortable";
 
-export function useKanbanDnd({ lists, setLists, updateList, updateCardApi, setError }) {
+export function useKanbanDnd({ lists, setLists, updateList, updateCardApi, setError, activeBoardId }) {
+
     const [activeId, setActiveId] = useState(null);
     const [activeType, setActiveType] = useState(null);
 
@@ -137,9 +138,10 @@ export function useKanbanDnd({ lists, setLists, updateList, updateCardApi, setEr
                     const oldIndex = items.findIndex(i => i.id === activeId);
                     const newIndex = items.findIndex(i => i.id === overId);
                     const newItems = arrayMove(items, oldIndex, newIndex);
-                    updateList({ id: activeId, position: newIndex + 1 });
+                    updateList({ id: activeId, position: newIndex + 1, board_id: activeBoardId });
                     return newItems;
                 });
+
             }
         } else if (activeType === 'Card') {
             const overContainer = findContainer(overId);
@@ -156,8 +158,10 @@ export function useKanbanDnd({ lists, setLists, updateList, updateCardApi, setEr
             updateCardApi({
                 id: activeId,
                 list_id: overContainer,
-                position: targetPosition
+                position: targetPosition,
+                board_id: activeBoardId
             }).catch(err => {
+
                 console.error('❌ Erreur synchronisation API:', err);
                 setError("Erreur de sauvegarde de la position.");
             });

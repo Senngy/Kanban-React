@@ -9,9 +9,9 @@ export const cardRepository = {
         });
     },
 
-    async findAllWithListUser(userId, listId = null, include = "tags", pagination = {}) {
+    async findAllInBoard(boardId, listId = null, include = "tags", pagination = {}) {
         const { limit, offset } = pagination;
-        const whereList = { user_id: userId };
+        const whereList = { board_id: boardId };
         if (listId) whereList.id = listId;
 
         return await Card.findAll({

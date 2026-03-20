@@ -14,7 +14,7 @@ Board.init({
         allowNull: false
     },
     visibility: {
-        type: DataTypes.ENUM('public', 'private'),
+        type: DataTypes.ENUM('private', 'workspace'),
         allowNull: false
     },
     owner_id: {
@@ -24,6 +24,20 @@ Board.init({
             model: "user",
             key: "id"
         }
+    },
+    color: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        defaultValue: '#4F46E5'
+    },
+    theme: {
+        type: DataTypes.ENUM('light', 'dark', 'custom'),
+        allowNull: false,
+        defaultValue: 'light'
+    },
+    background_url: {
+        type: DataTypes.STRING,
+        allowNull: true
     },
     created_at: {
         type: DataTypes.DATE,

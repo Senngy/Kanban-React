@@ -2,11 +2,9 @@
 import { sequelize } from "../models/index.js"
 // Le sequelize a "conscience" des différents modèles
 
-console.log("🗑️ Suppression des tables existantes..."); // Notamment pour relancer le script plusieurs fois si on veut faire un reset:db
-await sequelize.drop();
-
-console.log("🚧 Définition des tables..."); // Synchroniser le modèle séquelize avec la BDD, ie, RE-CREER la table à partir du modèle Sequelize
-await sequelize.sync();
+console.log("🗑️ Réinitialisation de la base de données (Suppression + Création)...");
+// force: true va DROP toutes les tables connues des modèles AVANT de les re-créer
+await sequelize.sync({ force: true });
 
 
 // Vérifie la migration en affichant la structure de la db

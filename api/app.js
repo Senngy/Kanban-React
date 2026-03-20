@@ -12,6 +12,8 @@ import listRoutes from "./modules/lists/list.routes.js";
 import cardRoutes from "./modules/cards/card.routes.js";
 import tagRoutes from "./modules/tags/tag.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
+import boardRoutes from "./modules/boards/board.routes.js";
+import userRoutes from "./modules/users/user.routes.js";
 import demoRoutes from "./routes/demo.routes.js";
 import healthRoutes from "./routes/health.routes.js";
 import { setupSwagger } from "./utils/swagger.js";
@@ -19,6 +21,8 @@ import { setupSwagger } from "./utils/swagger.js";
 const PORT = process.env.PORT || 3000;
 
 const app = express();
+
+
 
 // Rate limiter global
 const limiter = rateLimit({
@@ -53,7 +57,7 @@ app.use(helmet({ contentSecurityPolicy: false }));
 
 const allowedOrigins = process.env.CORS_ORIGINS
   ? process.env.CORS_ORIGINS.split(',').map(o => o.trim())
-  : ['http://localhost:5173', 'http://localhost:8080'];
+  : ['http://localhost:5173', 'http://localhost:8080', 'http://localhost:5174', 'http://localhost:5175'];
 
 const corsOption = {
   origin: (origin, callback) => {
@@ -86,6 +90,8 @@ app.use((req, res, next) => {
   next();
 });
 
+
+
 // 4. Documentation
 setupSwagger(app);
 
@@ -98,12 +104,22 @@ app.use("/demo", demoRoutes);
 app.use(authenticate);
 
 // On applique le limiteur global (500/15min) sélectivement sur les routes métier
+app.use("/boards", boardRoutes);
+app.use("/users", userRoutes);
 app.use("/lists", limiter, listRoutes);
 app.use("/cards", limiter, cardRoutes);
 app.use("/tags", limiter, tagRoutes);
 
-// 6. Gestion des erreurs
+
+// 6. 404 Handler for undefined routes
+app.use((req, res, next) => {
+  logger.warn({ method: req.method, url: req.url, originalUrl: req.originalUrl }, "[404] Route Not Found");
+  res.status(404).json({ error: `Cannot ${req.method} ${req.originalUrl}` });
+});
+
+// 7. Gestion des erreurs
 app.use(errorHandler);
+
 
 app.listen(PORT, () => {
   const baseUrl = process.env.BASE_URL || `http://localhost:${PORT}`;

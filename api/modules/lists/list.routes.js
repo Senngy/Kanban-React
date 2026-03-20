@@ -2,7 +2,8 @@ import express from 'express';
 import { getAll, getById, create, update, deleteById, copy } from './list.controller.js';
 import { validateListCreation, validateListUpdate } from './list.middleware.js';
 import { validateId } from '../../middlewares/common.middleware.js';
-import { checkRole } from '../auth/auth.middleware.js';
+import { authenticate } from '../auth/auth.middleware.js';
+import { checkBoardAccess } from '../../middlewares/access.middleware.js';
 
 const router = express.Router();
 
@@ -17,15 +18,21 @@ const router = express.Router();
  * @swagger
  * /lists:
  *   get:
- *     summary: Récupérer toutes les listes de l'utilisateur
+ *     summary: Récupérer toutes les listes d'un tableau
  *     tags: [Lists]
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: boardId
+ *         required: true
+ *         schema:
+ *           type: integer
  *     responses:
  *       200:
  *         description: Liste des listes retournée
  */
-router.get('/', checkRole('user'), getAll);
+router.get('/', authenticate, checkBoardAccess('viewer'), getAll);
 
 /**
  * @swagger
@@ -41,13 +48,16 @@ router.get('/', checkRole('user'), getAll);
  *         required: true
  *         schema:
  *           type: integer
+ *       - in: query
+ *         name: boardId
+ *         required: true
+ *         schema:
+ *           type: integer
  *     responses:
  *       200:
  *         description: Détails de la liste
- *       404:
- *         description: Liste non trouvée
  */
-router.get('/:id', checkRole('user'), validateId, getById);
+router.get('/:id', authenticate, checkBoardAccess('viewer'), validateId, getById);
 
 /**
  * @swagger
@@ -63,15 +73,16 @@ router.get('/:id', checkRole('user'), validateId, getById);
  *         application/json:
  *           schema:
  *             type: object
- *             required: [name]
+ *             required: [title, board_id]
  *             properties:
- *               name: { type: string }
+ *               title: { type: string }
+ *               board_id: { type: integer }
  *               position: { type: integer }
  *     responses:
  *       201:
  *         description: Liste créée
  */
-router.post('/', checkRole('user'), validateListCreation, create);
+router.post('/', authenticate, checkBoardAccess('editor'), validateListCreation, create);
 
 /**
  * @swagger
@@ -87,19 +98,16 @@ router.post('/', checkRole('user'), validateListCreation, create);
  *         required: true
  *         schema:
  *           type: integer
- *     requestBody:
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               name: { type: string }
- *               position: { type: integer }
+ *       - in: body
+ *         name: board_id
+ *         required: true
+ *         schema:
+ *           type: integer
  *     responses:
  *       200:
  *         description: Liste mise à jour
  */
-router.patch('/:id', checkRole('user'), validateId, validateListUpdate, update);
+router.patch('/:id', authenticate, checkBoardAccess('editor'), validateId, validateListUpdate, update);
 
 /**
  * @swagger
@@ -115,11 +123,16 @@ router.patch('/:id', checkRole('user'), validateId, validateListUpdate, update);
  *         required: true
  *         schema:
  *           type: integer
+ *       - in: query
+ *         name: boardId
+ *         required: true
+ *         schema:
+ *           type: integer
  *     responses:
  *       201:
  *         description: Liste copiée avec succès
  */
-router.post('/:id/copy', checkRole('user'), validateId, copy);
+router.post('/:id/copy', authenticate, checkBoardAccess('editor'), validateId, copy);
 
 /**
  * @swagger
@@ -135,10 +148,15 @@ router.post('/:id/copy', checkRole('user'), validateId, copy);
  *         required: true
  *         schema:
  *           type: integer
+ *       - in: query
+ *         name: boardId
+ *         required: true
+ *         schema:
+ *           type: integer
  *     responses:
  *       204:
  *         description: Liste supprimée
  */
-router.delete('/:id', checkRole('user'), validateId, deleteById);
+router.delete('/:id', authenticate, checkBoardAccess('editor'), validateId, deleteById);
 
 export default router;

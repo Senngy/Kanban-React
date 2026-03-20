@@ -14,15 +14,15 @@ List.init({
     allowNull: false,
     defaultValue: 1
   },
-  user_id: {
+  board_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: "user",
+      model: "boards",
       key: "id"
     }
   }
 }, {
   sequelize, // instance de connexion
-  tableName: "list"
+  tableName: "lists"
 });

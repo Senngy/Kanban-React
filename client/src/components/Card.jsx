@@ -8,7 +8,8 @@ import { getTags } from "../lib/services/tag.service";
 import Tag from "./Tag";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 
-export default function Card({ card, auth, onUpdateCard, onDeleteCard, isOverlay }) {
+export default function Card({ card, auth, onUpdateCard, onDeleteCard, isOverlay, boardId }) {
+
   const [hovered, setHovered] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -88,8 +89,10 @@ export default function Card({ card, auth, onUpdateCard, onDeleteCard, isOverlay
         id: card.id,
         content: text,
         description: description,
-        tags: selectedTagIds
+        tags: selectedTagIds,
+        board_id: boardId
       });
+
       onUpdateCard && onUpdateCard(updatedCard);
       setModalOpen(false);
       setError("");
@@ -101,7 +104,8 @@ export default function Card({ card, auth, onUpdateCard, onDeleteCard, isOverlay
 
   const handleDeleteCard = async () => {
     try {
-      await deleteCard(card.id);
+      await deleteCard(card.id, boardId);
+
       onDeleteCard && onDeleteCard(card.id);
       setConfirmOpen(false);
       setError("");
@@ -141,8 +145,10 @@ export default function Card({ card, auth, onUpdateCard, onDeleteCard, isOverlay
               const updatedCard = await updateCard({
                 ...card,
                 is_done: e.target.checked,
-                tags: tagIds
+                tags: tagIds,
+                board_id: boardId
               });
+
               onUpdateCard && onUpdateCard(updatedCard);
             } catch (err) {
               console.error("Failed to toggle completion", err);
@@ -210,26 +216,29 @@ export default function Card({ card, auth, onUpdateCard, onDeleteCard, isOverlay
             title="✍️ Éditer la carte"
           >
             {error && <p className="text-rose-400 mb-4 p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg text-sm">{error}</p>}
-            <form onSubmit={editCard} className="flex flex-col gap-5">
-              <div className="flex flex-col gap-2">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-widest px-1">Titre de la tâche</label>
-                <textarea
-                  className="glass-input h-24 text-base focus:ring-indigo-500"
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  placeholder="Qu'y a-t-il à faire ?"
-                />
+            <form onSubmit={editCard} className="flex flex-col gap-3">
+              <div className="max-h-[300px] overflow-y-auto custom-scrollbar pr-2 flex flex-col gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Nom de la tâche</label>
+                  <textarea
+                    className="glass-input h-10 text-sm focus:ring-indigo-500 py-2"
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    placeholder="Nom de la tâche..."
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Description détaillée</label>
+                  <textarea
+                    className="glass-input h-24 text-sm focus:ring-indigo-500 py-2"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Ajoutez des détails..."
+                  />
+                </div>
               </div>
 
-              <div className="flex flex-col gap-2">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-widest px-1">Description détaillée</label>
-                <textarea
-                  className="glass-input h-40 text-sm focus:ring-indigo-500"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Ajoutez des détails, des liens, du markdown..."
-                />
-              </div>
 
               <div className="flex flex-col gap-3 px-1">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Étiquettes</span>

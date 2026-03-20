@@ -47,5 +47,11 @@ BoardMembers.init({
     }
 }, {
     sequelize,
-    tableName: 'board_members'
+    tableName: 'board_members',
+    indexes: [
+        {
+            unique: true,
+            fields: ['board_id', 'user_id']
+        }
+    ]
 });

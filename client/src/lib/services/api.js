@@ -8,6 +8,7 @@ export default async function api(endpoint, method = "GET", body) {
     headers["Authorization"] = `Bearer ${token}`;
   }
 
+  console.log(`[API Request] ${method} ${import.meta.env.VITE_API_URL}${endpoint}`);
   const response = await fetch(`${import.meta.env.VITE_API_URL}${endpoint}`, {
     method,
     headers,

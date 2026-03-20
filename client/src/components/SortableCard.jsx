@@ -1,9 +1,8 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { motion } from 'framer-motion';
 import Card from './Card';
 
-export function SortableCard({ id, card, auth, onUpdateCard, onDeleteCard }) {
+export function SortableCard({ id, card, auth, onUpdateCard, onDeleteCard, boardId }) {
     const {
         attributes,
         listeners,
@@ -21,7 +20,7 @@ export function SortableCard({ id, card, auth, onUpdateCard, onDeleteCard }) {
 
     const style = {
         transform: CSS.Translate.toString(transform),
-        transition, // Utilise la transition native de dnd-kit pour plus de simplicité/fluidité
+        transition,
         zIndex: isDragging ? 100 : undefined,
     };
 
@@ -36,6 +35,7 @@ export function SortableCard({ id, card, auth, onUpdateCard, onDeleteCard }) {
             <Card
                 card={card}
                 auth={auth}
+                boardId={boardId}
                 onUpdateCard={onUpdateCard}
                 onDeleteCard={onDeleteCard}
             />

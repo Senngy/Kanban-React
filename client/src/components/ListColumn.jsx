@@ -14,8 +14,10 @@ export function ListColumn({
     onMoveList,
     onAddCard,
     onUpdateCard,
-    onDeleteCard
+    onDeleteCard,
+    boardId
 }) {
+
     const {
         attributes,
         listeners,
@@ -98,9 +100,11 @@ export function ListColumn({
                                 id={card.id}
                                 card={card}
                                 auth={auth}
+                                boardId={boardId}
                                 onUpdateCard={(updated) => onUpdateCard(list.id, updated)}
                                 onDeleteCard={(deletedId) => onDeleteCard(list.id, deletedId)}
                             />
+
                         ))}
                     </div>
                 </SortableContext>
